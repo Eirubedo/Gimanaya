@@ -523,11 +523,17 @@
     // Controller/ Controller
     document.addEventListener("DOMContentLoaded", () => {
         const urlParams = new URLSearchParams(window.location.search);
-        const articleId = urlParams.get("id");
+        const articleId = window.POST_ID || urlParams.get("id");
 
         if (!articleId || !articles[articleId]) {
             // Redirect to blog listing if not found
-            window.location.href = "blog.html";
+            window.location.href = "/blog.html";
+            return;
+        }
+
+        // Legacy ?id= links -> static, share-friendly page
+        if (!window.POST_ID) {
+            window.location.replace(`/blog/${articleId}.html`);
             return;
         }
 
@@ -597,7 +603,7 @@
         const setNav = (anchorId, titleId, targetId) => {
             if (!targetId) return;
             const a = document.getElementById(anchorId);
-            a.href = `blog-post.html?id=${targetId}`;
+            a.href = `/blog/${targetId}.html`;
             document.getElementById(titleId).innerText = articles[targetId].title;
             a.classList.remove("hidden");
         };
