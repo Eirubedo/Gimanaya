@@ -4,6 +4,14 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Blog Post | Gimanaya | Ns. Eka Putri Yulianti, S.Kep., M.Kep</title>
+    <meta name="description" content="Reflections and notes by Ns. Eka Putri Yulianti on psychiatric nursing, research, and community work." />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Gimanaya" />
+    <meta property="og:title" content="Blog Post | Gimanaya" />
+    <meta property="og:description" content="Reflections and notes by Ns. Eka Putri Yulianti on psychiatric nursing, research, and community work." />
+    <meta property="og:image" content="https://www.gimanaya.com/images/blog_featured.png" />
+    <meta property="og:url" content="https://www.gimanaya.com/blog-post.html" />
+    <meta name="twitter:card" content="summary_large_image" />
     
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -142,6 +150,20 @@
             <a id="post-external-link" href="#" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-secondary text-white rounded-full font-bold hover:bg-primary transition-colors">
                 Read Original Feature on Faculty of Nursing UI <span class="material-symbols-outlined text-sm">open_in_new</span>
             </a>
+        </div>
+        <!-- Newer / Older Reflection Navigation -->
+        <nav id="post-nav" aria-label="More reflections" class="mt-16 pt-8 border-t border-outline-variant/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <a id="post-nav-newer" href="#" class="hidden group p-5 rounded-xl border border-outline-variant/30 bg-white/60 hover:border-secondary/40 hover:shadow-lg transition-all">
+                <span class="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-secondary mb-2"><span class="material-symbols-outlined text-sm">arrow_back</span> Newer reflection</span>
+                <span id="post-nav-newer-title" class="font-headline-sm text-primary text-base leading-snug block"></span>
+            </a>
+            <a id="post-nav-older" href="#" class="hidden group p-5 rounded-xl border border-outline-variant/30 bg-white/60 hover:border-secondary/40 hover:shadow-lg transition-all sm:text-right sm:col-start-2">
+                <span class="flex items-center sm:justify-end gap-1 text-xs font-bold uppercase tracking-wider text-secondary mb-2">Older reflection <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
+                <span id="post-nav-older-title" class="font-headline-sm text-primary text-base leading-snug block"></span>
+            </a>
+        </nav>
+        <div class="mt-6 text-center">
+            <a href="blog.html" class="text-sm font-bold text-secondary hover:underline">&larr; Back to all reflections</a>
         </div>
     </article>
 </main>
@@ -554,6 +576,33 @@
             extLink.href = data.externalLink;
             extContainer.classList.remove("hidden");
         }
+
+        // Update meta / Open Graph tags (helps crawlers that execute JS)
+        const setMeta = (selector, attr, value) => {
+            const el = document.querySelector(selector);
+            if (el) el.setAttribute(attr, value);
+        };
+        const plain = (data.content[0] || "").replace(/<[^>]*>/g, "");
+        const desc = plain.length > 200 ? plain.slice(0, 197) + "..." : plain;
+        const absImg = new URL(data.image, window.location.href).href;
+        setMeta('meta[name="description"]', "content", desc);
+        setMeta('meta[property="og:title"]', "content", data.title);
+        setMeta('meta[property="og:description"]', "content", desc);
+        setMeta('meta[property="og:image"]', "content", absImg);
+        setMeta('meta[property="og:url"]', "content", window.location.href);
+
+        // Newer / Older navigation (follows dataset order, newest first)
+        const ids = Object.keys(articles);
+        const idx = ids.indexOf(articleId);
+        const setNav = (anchorId, titleId, targetId) => {
+            if (!targetId) return;
+            const a = document.getElementById(anchorId);
+            a.href = `blog-post.html?id=${targetId}`;
+            document.getElementById(titleId).innerText = articles[targetId].title;
+            a.classList.remove("hidden");
+        };
+        setNav("post-nav-newer", "post-nav-newer-title", ids[idx - 1]);
+        setNav("post-nav-older", "post-nav-older-title", ids[idx + 1]);
     });
 </script>
 
